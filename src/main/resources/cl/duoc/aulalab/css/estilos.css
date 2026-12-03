@@ -1,0 +1,91 @@
+.root {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-background-color: #f4f7f9;
+}
+
+.header-bar {
+    -fx-background-color: #1b365d;
+    -fx-padding: 15 20;
+}
+
+.header-title {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.header-subtitle {
+    -fx-text-fill: #c8d6e5;
+    -fx-font-size: 12px;
+}
+
+.card-pane {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #dce3ea;
+    -fx-border-radius: 8;
+    -fx-padding: 15;
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b365d;
+}
+
+.button {
+    -fx-background-color: #2980b9;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5;
+    -fx-padding: 8 15;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1f6391;
+}
+
+.btn-success {
+    -fx-background-color: #27ae60;
+}
+
+.btn-success:hover {
+    -fx-background-color: #1e8449;
+}
+
+.btn-danger {
+    -fx-background-color: #c0392b;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #96281b;
+}
+
+.btn-secondary {
+    -fx-background-color: #7f8c8d;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #636e72;
+}
+
+.table-view {
+    -fx-background-radius: 5;
+    -fx-border-color: #dce3ea;
+}
+
+.table-view .column-header {
+    -fx-background-color: #e8eef5;
+    -fx-font-weight: bold;
+}
+
+.msg-info {
+    -fx-text-fill: #1b365d;
+    -fx-font-weight: bold;
+}
+
+.msg-error {
+    -fx-text-fill: #c0392b;
+    -fx-font-weight: bold;
+}
