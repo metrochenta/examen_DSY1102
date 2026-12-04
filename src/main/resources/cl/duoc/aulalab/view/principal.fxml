@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.aulalab.controller.PrincipalController"
+            prefWidth="920" prefHeight="600">
+
+    <top>
+        <VBox styleClass="header-bar" spacing="4">
+            <Label text="AulaLab · Gestión de Talleres Científicos" styleClass="header-title"/>
+            <Label text="Sistema de registro y cálculo de solicitudes (Química y Robótica)" styleClass="header-subtitle"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20"/>
+            </padding>
+
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card-pane">
+                <Label text="Buscar:" styleClass="section-title"/>
+                <TextField fx:id="txtBuscar" promptText="Código (LAB-0001) o nombre de institución..." HBox.hgrow="ALWAYS"/>
+                <Label text="Tipo:" styleClass="section-title"/>
+                <ComboBox fx:id="cmbFiltroTipo" prefWidth="170"/>
+            </HBox>
+
+            <TableView fx:id="tablaReservas" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="110"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="140"/>
+                    <TableColumn fx:id="colInstitucion" text="Institución" prefWidth="260"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                    <TableColumn fx:id="colValor" text="Valor Calculado" prefWidth="150"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button text="+ Nueva Solicitud" onAction="#abrirFormularioNuevo" styleClass="btn-success"/>
+                <Button text="Editar Seleccionada" onAction="#abrirFormularioEditar"/>
+                <Button text="Eliminar Seleccionada" onAction="#eliminarSeleccionada" styleClass="btn-danger"/>
+                <Button text="Ver Resumen" onAction="#verResumen" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="5" right="20" bottom="12" left="20"/>
+            </padding>
+            <Label fx:id="lblMensaje" text="Listo." styleClass="msg-info"/>
+        </HBox>
+    </bottom>
+</BorderPane>

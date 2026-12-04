@@ -5,7 +5,7 @@ import java.sql.*;
 public class ConexionBD {
     private static final String URL = "jdbc:mysql://localhost:3306/aulalab_db?useSSL=false&serverTimezone=America/Santiago&allowPublicKeyRetrieval=true";
     private static final String USER = "aulalab_user";
-    private static final String PASSWORD = "aulalab123"; // <-- Pon aquí tu clave de MySQL Workbench
+    private static final String PASSWORD = "aulalab123";
 
     public static Connection obtenerConexion() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
