@@ -43,7 +43,6 @@ public class PrincipalController {
 
     @FXML
     public void initialize() {
-        // Configurar columnas de la tabla (RF2)
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colInstitucion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getInstitucion().getNombre()));
@@ -52,11 +51,9 @@ public class PrincipalController {
 
         tablaReservas.setItems(datosTabla);
 
-        // Configurar ComboBox de filtro por tipo (Variante I3)
         cmbFiltroTipo.setItems(FXCollections.observableArrayList("Todos", "TallerQuimica", "TallerRobotica"));
         cmbFiltroTipo.setValue("Todos");
 
-        // Listeners para búsqueda en tiempo real (RF3 + I3)
         txtBuscar.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
         cmbFiltroTipo.valueProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
     }
@@ -133,7 +130,6 @@ public class PrincipalController {
             return;
         }
 
-        // Confirmación obligatoria antes de eliminar (RF5)
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
         alerta.setTitle("Confirmar eliminación");
         alerta.setHeaderText("¿Eliminar la solicitud " + seleccionada.getCodigo() + "?");
@@ -178,5 +174,3 @@ public class PrincipalController {
         lblMensaje.setText(mensaje);
     }
 }
-//git add src/main/java/cl/duoc/aulalab/controller/
-//git commit -m "feat(controller): implementar PrincipalController y FormularioController con validaciones y eventos JavaFX"

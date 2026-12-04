@@ -212,7 +212,3 @@ public class AulaLabRepository {
         }
     }
 }
-//git add src/main/java/cl/duoc/aulalab/repository/AulaLabRepository.java
-//git commit -m "feat(repository): implementar AulaLabRepository con validaciones, sobrecarga de busqueda y regla R3"
-//git checkout main
-//git merge feature/base-datos

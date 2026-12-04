@@ -60,5 +60,3 @@
         </HBox>
     </bottom>
 </BorderPane>
-//git add src/main/resources/cl/duoc/aulalab/view/
-        git commit -m "feat(ui): diseñar vistas FXML principal y formulario secundario"
