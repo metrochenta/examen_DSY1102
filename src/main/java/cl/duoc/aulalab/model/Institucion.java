@@ -1,40 +1,40 @@
 package cl.duoc.aulalab.model;
 
-public class Institucion {
-    private String codigo;
-    private String nombre;
-    private String correo;
 
-    public Institucion(String codigo, String nombre, String correo){
-        this.codigo = codigo;
-        this.nombre = nombre;
-        this.correo = correo;
-    }
 
-    public String getCodigo() {
-        return codigo;
-    }
+    public class Institucion {
+        private final String codigo;
+        private String nombre;
+        private String correo;
 
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
-    }
+        public Institucion(String codigo, String nombre, String correo) {
+            this.codigo = codigo;
+            this.nombre = nombre;
+            this.correo = correo;
+        }
 
-    public String getNombre() {
-        return nombre;
-    }
+        public String getCodigo() {
+            return codigo;
+        }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+        public String getNombre() {
+            return nombre;
+        }
 
-    public String getCorreo() {
-        return correo;
-    }
+        public void setNombre(String nombre) {
+            this.nombre = nombre;
+        }
 
-    public void setCorreo(String correo) {
-        this.correo = correo;
+        public String getCorreo() {
+            return correo;
+        }
+
+        public void setCorreo(String correo) {
+            this.correo = correo;
+        }
+
+        @Override
+        public String toString() {
+            return codigo + " - " + nombre;
+        }
     }
-    public String toString(){
-        return codigo + " - " + nombre;
-    }
-}

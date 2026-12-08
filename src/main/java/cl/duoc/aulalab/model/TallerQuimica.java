@@ -1,6 +1,9 @@
 package cl.duoc.aulalab.model;
 
 public class TallerQuimica extends ReservaTaller {
+    private static final int TARIFA_INICIAL = 50;
+    private static final int TARIFA_AVANZADO = 150;
+
     private int participantes;
     private String nivel;
 
@@ -13,7 +16,8 @@ public class TallerQuimica extends ReservaTaller {
 
     @Override
     public int calcularValor() {
-        int tarifa = nivel.equalsIgnoreCase("avanzado") ? 150 : 50;
+        // "avanzado".equalsIgnoreCase(nivel) no falla si nivel viene null
+        int tarifa = "avanzado".equalsIgnoreCase(nivel) ? TARIFA_AVANZADO : TARIFA_INICIAL;
         return getCantidadSesiones() * participantes * tarifa;
     }
 
@@ -24,7 +28,9 @@ public class TallerQuimica extends ReservaTaller {
 
     @Override
     public String obtenerResumen() {
+        String nombreInst = getInstitucion() != null ? getInstitucion().getNombre() : "Sin institución";
         return getCodigo() + " [Química] - " + getDescripcion()
+                + " | Institución: " + nombreInst
                 + " | Sesiones: " + getCantidadSesiones()
                 + " | Participantes: " + participantes
                 + " | Nivel: " + nivel
