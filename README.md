@@ -25,3 +25,10 @@ El proyecto sigue una separación por capas para mantener desacoplada la interfa
    CREATE USER IF NOT EXISTS 'aulalab_user'@'localhost' IDENTIFIED BY 'aulalab123';
    GRANT ALL PRIVILEGES ON aulalab_db.* TO 'aulalab_user'@'localhost';
    FLUSH PRIVILEGES;
+   ```
+
+### 2. Ejecución de la aplicación
+```bash
+./mvnw javafx:run
+```
+*(O ejecutando `cl.duoc.aulalab.Launcher` desde IntelliJ IDEA).*

@@ -3,7 +3,7 @@ package cl.duoc.aulalab.db;
 import java.sql.*;
 
 public class ConexionBD {
-    private static final String URL = "jdbc:mysql://localhost:3306/aulalab_db?useSSL=false&serverTimezone=America/Santiago&allowPublicKeyRetrieval=true";
+    private static final String URL = "jdbc:mysql://localhost:3306/aulalab_db?useSSL=false&serverTimezone=America/Santiago&allowPublicKeyRetrieval=true&characterEncoding=UTF-8";
     private static final String USER = "aulalab_user";
     private static final String PASSWORD = "aulalab123";
 

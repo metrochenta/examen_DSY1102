@@ -1,6 +1,8 @@
 package cl.duoc.aulalab.controller;
 
+import cl.duoc.aulalab.exception.ValidacionException;
 import cl.duoc.aulalab.model.ReservaTaller;
+import cl.duoc.aulalab.model.Resumible;
 import cl.duoc.aulalab.repository.AulaLabRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -34,7 +36,7 @@ public class PrincipalController {
 
     private AulaLabRepository repository;
     private final ObservableList<ReservaTaller> datosTabla = FXCollections.observableArrayList();
-    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "CL"));
+    private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(Locale.of("es", "CL"));
 
     public void setRepository(AulaLabRepository repository) {
         this.repository = repository;
@@ -45,7 +47,9 @@ public class PrincipalController {
     public void initialize() {
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
-        colInstitucion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getInstitucion().getNombre()));
+        colInstitucion.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getInstitucion() != null ? c.getValue().getInstitucion().getNombre() : ""
+        ));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
         colValor.setCellValueFactory(c -> new SimpleStringProperty(formatoMoneda.format(c.getValue().calcularValor())));
 
@@ -53,6 +57,12 @@ public class PrincipalController {
 
         cmbFiltroTipo.setItems(FXCollections.observableArrayList("Todos", "TallerQuimica", "TallerRobotica"));
         cmbFiltroTipo.setValue("Todos");
+
+        tablaReservas.setOnMouseClicked(evento -> {
+            if (evento.getClickCount() == 2) {
+                verDetalleSeleccionada();
+            }
+        });
 
         txtBuscar.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
         cmbFiltroTipo.valueProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
@@ -69,16 +79,20 @@ public class PrincipalController {
         }
     }
 
-    private void aplicarFiltros() {
-        if (repository == null) return;
+    private boolean aplicarFiltros() {
+        if (repository == null) return false;
         try {
             String texto = txtBuscar.getText();
             String tipo = cmbFiltroTipo.getValue();
-            List<ReservaTaller> filtradas = repository.buscar(texto, tipo);
+            List<ReservaTaller> filtradas = "Todos".equals(tipo)
+                    ? repository.buscar(texto)
+                    : repository.buscar(texto, tipo);
             datosTabla.setAll(filtradas);
             mostrarInfo("Mostrando " + filtradas.size() + " solicitud(es).");
+            return true;
         } catch (SQLException e) {
             mostrarError("Error al filtrar solicitudes: " + e.getMessage());
+            return false;
         }
     }
 
@@ -113,8 +127,7 @@ public class PrincipalController {
             stage.setScene(scene);
             stage.showAndWait();
 
-            if (controller.isGuardadoExitoso()) {
-                aplicarFiltros();
+            if (controller.isGuardadoExitoso() && aplicarFiltros()) {
                 mostrarInfo("Operación guardada correctamente.");
             }
         } catch (IOException e) {
@@ -130,7 +143,7 @@ public class PrincipalController {
             return;
         }
 
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert alerta = crearAlerta(Alert.AlertType.CONFIRMATION);
         alerta.setTitle("Confirmar eliminación");
         alerta.setHeaderText("¿Eliminar la solicitud " + seleccionada.getCodigo() + "?");
         alerta.setContentText("Esta acción no se puede deshacer.");
@@ -139,9 +152,9 @@ public class PrincipalController {
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
             try {
                 repository.eliminarReserva(seleccionada.getCodigo());
-                aplicarFiltros();
+                datosTabla.remove(seleccionada);
                 mostrarInfo("Solicitud " + seleccionada.getCodigo() + " eliminada correctamente.");
-            } catch (SQLException | IllegalArgumentException e) {
+            } catch (SQLException | ValidacionException e) {
                 mostrarError("Error al eliminar: " + e.getMessage());
             }
         }
@@ -151,13 +164,32 @@ public class PrincipalController {
     private void verResumen() {
         if (repository == null) return;
         int totalMostrado = repository.calcularValorTotal(datosTabla);
-        Alert info = new Alert(Alert.AlertType.INFORMATION);
+        Alert info = crearAlerta(Alert.AlertType.INFORMATION);
         info.setTitle("Resumen de Solicitudes");
         info.setHeaderText("Total de solicitudes visibles: " + datosTabla.size());
         info.setContentText("Valor total acumulado (cálculo polimórfico): " + formatoMoneda.format(totalMostrado));
         info.showAndWait();
     }
+    private void verDetalleSeleccionada() {
+        ReservaTaller seleccionada = tablaReservas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+        Resumible resumible = seleccionada;
+        Alert info = crearAlerta(Alert.AlertType.INFORMATION);
+        info.setTitle("Detalle de la solicitud");
+        info.setHeaderText(seleccionada.getCodigo() + " · " + seleccionada.getTipo());
+        info.setContentText(resumible.obtenerResumen());
+        info.showAndWait();
+    }
 
+
+    private Alert crearAlerta(Alert.AlertType tipo) {
+        Alert alerta = new Alert(tipo);
+        alerta.getDialogPane().getStylesheets()
+                .add(getClass().getResource("/cl/duoc/aulalab/css/estilos.css").toExternalForm());
+        return alerta;
+    }
     private void mostrarInfo(String mensaje) {
         lblMensaje.getStyleClass().removeAll("msg-error");
         if (!lblMensaje.getStyleClass().contains("msg-info")) {
