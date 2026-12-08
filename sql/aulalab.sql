@@ -5,10 +5,10 @@ COLLATE utf8mb4_unicode_ci;
 USE aulalab_db;
 
 CREATE TABLE IF NOT EXISTS institucion (
-                                           codigo VARCHAR(15) PRIMARY KEY,
+    codigo VARCHAR(15) PRIMARY KEY,
     nombre VARCHAR(120) NOT NULL,
     correo VARCHAR(120) NOT NULL
-    );
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS reserva_taller (
                                               codigo VARCHAR(15) PRIMARY KEY,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS reserva_taller (
     CONSTRAINT chk_sesiones CHECK (cantidad_sesiones BETWEEN 1 AND 100),
     CONSTRAINT chk_estado CHECK (estado IN ('Pendiente', 'En proceso', 'Finalizada')),
     CONSTRAINT chk_tipo CHECK (tipo IN ('TallerQuimica', 'TallerRobotica'))
-    );
+) ENGINE=InnoDB;
 INSERT INTO institucion (codigo, nombre, correo) VALUES
                                                      ('ENT-0001', 'Liceo Científico Sur', 'contacto@liceosur.cl'),
                                                      ('ENT-0002', 'Colegio Innovación Norte', 'talleres@colegionorte.cl');

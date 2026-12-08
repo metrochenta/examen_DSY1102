@@ -2,7 +2,6 @@ package cl.duoc.aulalab.dao;
 
 import cl.duoc.aulalab.db.ConexionBD;
 import cl.duoc.aulalab.model.Institucion;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

@@ -72,63 +72,137 @@ public class ReservaTallerMySqlDao implements ReservaTallerDao {
         }
     }
 
+    private static final String SQL_INSERT = """
+            INSERT INTO reserva_taller
+            (codigo, tipo, descripcion, cantidad_sesiones, estado, codigo_institucion,
+            participantes, nivel, kit, modalidad)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private static final String SQL_UPDATE = """
+            UPDATE reserva_taller
+            SET tipo = ?, descripcion = ?, cantidad_sesiones = ?, estado = ?,
+                codigo_institucion = ?, participantes = ?, nivel = ?, kit = ?, modalidad = ?
+            WHERE codigo = ?
+            """;
+
+    private static final String SQL_INSERT_INSTITUCION =
+            "INSERT INTO institucion (codigo, nombre, correo) VALUES (?, ?, ?)";
+
+
+
+
     @Override
     public boolean insertar(ReservaTaller reserva) throws SQLException {
-        String sql = """
-                INSERT INTO reserva_taller
-                (codigo, tipo, descripcion, cantidad_sesiones, estado, codigo_institucion,
-                participantes, nivel, kit, modalidad)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """;
-
         Connection conn = null;
-        PreparedStatement ps = null;
-
         try {
             conn = ConexionBD.obtenerConexion();
-            ps = conn.prepareStatement(sql);
+            return ejecutarInsert(conn, reserva);
+        } finally {
+            ConexionBD.cerrarRecursos(conn, null);
+        }
+    }
+
+    @Override
+    public boolean actualizar(ReservaTaller reserva) throws SQLException {
+        Connection conn = null;
+        try {
+            conn = ConexionBD.obtenerConexion();
+            return ejecutarUpdate(conn, reserva);
+        } finally {
+            ConexionBD.cerrarRecursos(conn, null);
+        }
+    }
+
+    @Override
+    public boolean insertarConInstitucionNueva(ReservaTaller reserva) throws SQLException {
+        return ejecutarConInstitucionNueva(reserva, false);
+    }
+
+    @Override
+    public boolean actualizarConInstitucionNueva(ReservaTaller reserva) throws SQLException {
+        return ejecutarConInstitucionNueva(reserva, true);
+    }
+
+
+    private boolean ejecutarConInstitucionNueva(ReservaTaller reserva, boolean esEdicion) throws SQLException {
+        Connection conn = null;
+        try {
+            conn = ConexionBD.obtenerConexion();
+            conn.setAutoCommit(false);
+
+            boolean institucionOk = ejecutarInsertInstitucion(conn, reserva.getInstitucion());
+            boolean reservaOk = esEdicion ? ejecutarUpdate(conn, reserva) : ejecutarInsert(conn, reserva);
+
+            if (institucionOk && reservaOk) {
+                conn.commit();
+                return true;
+            }
+            conn.rollback();
+            return false;
+        } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+            }
+            throw e;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException ignored) {}
+            }
+            ConexionBD.cerrarRecursos(conn, null);
+        }
+    }
+
+    private boolean ejecutarInsert(Connection conn, ReservaTaller reserva) throws SQLException {
+        PreparedStatement ps = null;
+        try {
+            ps = conn.prepareStatement(SQL_INSERT);
             ps.setString(1, reserva.getCodigo());
             ps.setString(2, reserva.getTipo());
             ps.setString(3, reserva.getDescripcion());
             ps.setInt(4, reserva.getCantidadSesiones());
             ps.setString(5, reserva.getEstado());
             ps.setString(6, reserva.getInstitucion().getCodigo());
-
             asignarParametrosSubtipo(ps, reserva, 7);
-
             return ps.executeUpdate() > 0;
         } finally {
-            ConexionBD.cerrarRecursos(conn, ps);
+            ConexionBD.cerrarRecursos(null, ps);
         }
     }
 
-    @Override
-    public boolean actualizar(ReservaTaller reserva) throws SQLException {
-        String sql = """
-                UPDATE reserva_taller
-                SET tipo = ?, descripcion = ?, cantidad_sesiones = ?, estado = ?,
-                    codigo_institucion = ?, participantes = ?, nivel = ?, kit = ?, modalidad = ?
-                WHERE codigo = ?
-                """;
-
-        Connection conn = null;
+    private boolean ejecutarUpdate(Connection conn, ReservaTaller reserva) throws SQLException {
         PreparedStatement ps = null;
-
         try {
-            conn = ConexionBD.obtenerConexion();
-            ps = conn.prepareStatement(sql);
+            ps = conn.prepareStatement(SQL_UPDATE);
             ps.setString(1, reserva.getTipo());
             ps.setString(2, reserva.getDescripcion());
             ps.setInt(3, reserva.getCantidadSesiones());
             ps.setString(4, reserva.getEstado());
             ps.setString(5, reserva.getInstitucion().getCodigo());
-
             asignarParametrosSubtipo(ps, reserva, 6);
             ps.setString(10, reserva.getCodigo());
-
             return ps.executeUpdate() > 0;
         } finally {
-            ConexionBD.cerrarRecursos(conn, ps);
+            ConexionBD.cerrarRecursos(null, ps);
+        }
+    }
+
+    private boolean ejecutarInsertInstitucion(Connection conn, Institucion institucion) throws SQLException {
+        PreparedStatement ps = null;
+        try {
+            ps = conn.prepareStatement(SQL_INSERT_INSTITUCION);
+            ps.setString(1, institucion.getCodigo());
+            ps.setString(2, institucion.getNombre());
+            ps.setString(3, institucion.getCorreo());
+            return ps.executeUpdate() > 0;
+        } finally {
+            ConexionBD.cerrarRecursos(null, ps);
         }
     }
 
@@ -183,12 +257,13 @@ public class ReservaTallerMySqlDao implements ReservaTallerDao {
                     rs.getInt("participantes"),
                     rs.getString("nivel")
             );
-        } else {
+        } else if ("TallerRobotica".equals(tipo)) {
             return new TallerRobotica(
                     codigo, descripcion, sesiones, estado, institucion,
                     rs.getString("kit"),
                     rs.getString("modalidad")
             );
         }
+        throw new SQLException("Tipo de taller desconocido en la base de datos: " + tipo);
     }
 }

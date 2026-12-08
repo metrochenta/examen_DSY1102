@@ -10,4 +10,9 @@ public interface ReservaTallerDao {
     boolean insertar(ReservaTaller reserva) throws SQLException;
     boolean actualizar(ReservaTaller reserva) throws SQLException;
     boolean eliminar(String codigo) throws SQLException;
+
+
+    boolean insertarConInstitucionNueva(ReservaTaller reserva) throws SQLException;
+
+    boolean actualizarConInstitucionNueva(ReservaTaller reserva) throws SQLException;
 }
