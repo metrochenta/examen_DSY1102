@@ -1,5 +1,7 @@
 package cl.duoc.aulalab.controller;
 
+import cl.duoc.aulalab.exception.CupoExcedidoException;
+import cl.duoc.aulalab.exception.ValidacionException;
 import cl.duoc.aulalab.model.Institucion;
 import cl.duoc.aulalab.model.ReservaTaller;
 import cl.duoc.aulalab.model.TallerQuimica;
@@ -81,6 +83,7 @@ public class FormularioController {
             cmbTipo.setValue(reservaAEditar.getTipo());
             txtDescripcion.setText(reservaAEditar.getDescripcion());
             txtSesiones.setText(String.valueOf(reservaAEditar.getCantidadSesiones()));
+            cmbTipo.setDisable(true);
             cmbEstado.setValue(reservaAEditar.getEstado());
             cmbEstado.setDisable(false);
 
@@ -134,49 +137,58 @@ public class FormularioController {
     private void guardar() {
         lblError.setText("");
         try {
+            boolean institucionNueva = chkNuevaInstitucion.isSelected();
+
             Institucion institucion;
-            if (chkNuevaInstitucion.isSelected()) {
+            if (institucionNueva) {
                 institucion = new Institucion(
-                        txtInstCodigo.getText().trim(),
-                        txtInstNombre.getText().trim(),
-                        txtInstCorreo.getText().trim()
+                        textoLimpio(txtInstCodigo).toUpperCase(),
+                        textoLimpio(txtInstNombre),
+                        textoLimpio(txtInstCorreo)
                 );
-                repository.registrarInstitucion(institucion);
             } else {
                 institucion = cmbInstitucion.getValue();
                 if (institucion == null) {
-                    throw new IllegalArgumentException("Debe seleccionar una institución o registrar una nueva.");
+                    throw new ValidacionException("Debe seleccionar una institución o registrar una nueva.");
                 }
             }
 
-            String codigo = txtCodigo.getText().trim();
-            String descripcion = txtDescripcion.getText().trim();
+            String codigo = textoLimpio(txtCodigo).toUpperCase();
+            String descripcion = textoLimpio(txtDescripcion);
             String estado = cmbEstado.getValue();
-            int sesiones = parsearEntero(txtSesiones.getText(), "La cantidad de sesiones debe ser un número entero.");
+            int sesiones = parsearEntero(txtSesiones.getText(), "Cantidad de sesiones");
 
             ReservaTaller reserva;
             if ("TallerQuimica".equals(cmbTipo.getValue())) {
-                int participantes = parsearEntero(txtParticipantes.getText(), "Los participantes deben ser un número entero.");
+                int participantes = parsearEntero(txtParticipantes.getText(), "Participantes");
                 reserva = new TallerQuimica(codigo, descripcion, sesiones, estado, institucion, participantes, cmbNivel.getValue());
             } else {
                 reserva = new TallerRobotica(codigo, descripcion, sesiones, estado, institucion, cmbKit.getValue(), cmbModalidad.getValue());
             }
 
             if (reservaEnEdicion == null) {
-                repository.registrarReserva(reserva);
+                repository.registrarReserva(reserva, institucionNueva);
             } else {
-                repository.actualizarReserva(reserva);
+                repository.actualizarReserva(reserva, institucionNueva);
             }
 
             guardadoExitoso = true;
             cerrarVentana();
 
-        } catch (IllegalArgumentException e) {
-            lblError.setText(e.getMessage());
+        } catch (CupoExcedidoException e) {
+            mostrarError("Cupo R3 completo: " + e.getMessage());
+        } catch (ValidacionException e) {
+            mostrarError(e.getMessage());
         } catch (SQLException e) {
-            lblError.setText("Error de base de datos: " + e.getMessage());
+            mostrarError("Error de base de datos, no se guardó ningún cambio: " + e.getMessage());
         }
+
     }
+
+    private void mostrarError(String mensaje) {
+        lblError.setText(mensaje);
+    }
+
 
     @FXML
     private void cancelar() {
@@ -187,12 +199,20 @@ public class FormularioController {
         return guardadoExitoso;
     }
 
-    private int parsearEntero(String texto, String mensajeError) {
+    private int parsearEntero(String texto, String nombreCampo) {
+        if (texto == null || texto.isBlank()) {
+            throw new ValidacionException("El campo " + nombreCampo + " es obligatorio.");
+        }
         try {
             return Integer.parseInt(texto.trim());
-        } catch (Exception e) {
-            throw new IllegalArgumentException(mensajeError);
+        } catch (NumberFormatException e) {
+            throw new ValidacionException("El campo " + nombreCampo + " debe ser un número entero (ej: 10).");
         }
+    }
+
+    private String textoLimpio(TextField campo) {
+        String valor = campo.getText();
+        return valor == null ? "" : valor.trim();
     }
 
     private void cerrarVentana() {
